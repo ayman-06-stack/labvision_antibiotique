@@ -1,0 +1,28 @@
+:root{--bg:#f2f6f5;--ink:#10262b;--teal:#0f766e;--line:#cfdcd9;--S:#1a7f4b;--I:#b7791f;--R:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1.5rem;background:var(--ink)}
+header a,header .link{color:#e6f1ef;text-decoration:none}
+.brand{font-weight:700;font-size:1.2rem}
+nav{display:flex;gap:1.2rem;align-items:center}nav form{margin:0}
+main{max-width:1000px;margin:0 auto;padding:1.5rem}
+.narrow{max-width:460px}
+h1 small{font-size:.5em;font-weight:400;color:#5b7a76}
+input,select{width:100%;padding:.5rem;border:1px solid var(--line);border-radius:6px;background:#fff}
+button{background:var(--teal);color:#fff;border:0;padding:.55rem 1.1rem;border-radius:6px;cursor:pointer;font:inherit}
+button:hover{background:#0b5d56}button.link{background:none;padding:0;color:var(--teal);text-decoration:underline}
+header button.link{color:#e6f1ef}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f5b83d;outline-offset:2px}
+a{color:var(--teal)}
+table{width:100%;border-collapse:collapse;background:#fff;margin:1rem 0}
+th,td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+img{max-width:100%;border-radius:6px}#preview{max-height:260px;margin:.5rem 0}
+figcaption{color:#5b7a76;font-size:.9rem}figure{margin:0}
+.big{font-size:2rem;font-weight:700;margin:.5rem 0}
+.sir{display:inline-block;min-width:1.8rem;text-align:center;color:#fff;font-weight:700;border-radius:4px;padding:0 .4rem}
+.S{background:var(--S)}.I{background:var(--I)}.R{background:var(--R)}
+.stats{display:flex;gap:1.5rem;margin-bottom:1rem}
+.msg{background:#e0efec;border-left:4px solid var(--teal);padding:.6rem 1rem}.err{background:#fbe9e7;border-color:var(--R)}
+.errorlist{color:var(--R);padding-left:1rem}

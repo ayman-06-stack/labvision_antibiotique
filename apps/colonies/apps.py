@@ -2,4 +2,6 @@ from django.apps import AppConfig
 
 
 class ColoniesConfig(AppConfig):
-    name = "colonies"
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.colonies"
+    label = "colonies"

@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}{% block content %}
+<h1>{{ title }} <small>#{{ a.pk }} · {{ a.created_at|date:"d/m/Y H:i" }}</small></h1>
+{% if a.status == "error" %}<p class="msg err">L'analyse a échoué : {{ a.error_message }}. Vérifiez l'image et relancez une analyse.</p>{% else %}
+<div class="grid"><figure><img src="{{ a.image.url }}" alt="Image d'origine"><figcaption>Image d'origine</figcaption></figure>
+<figure><img src="{{ a.annotated_image.url }}" alt="Image annotée"><figcaption>Résultat annoté</figcaption></figure></div>
+<p class="big">{{ a.total }} colonies détectées</p>
+<table><tr><th>Espèce</th><th>Nombre</th><th>Confiance moyenne</th></tr>
+{% for r in a.results.all %}<tr><td><i>{{ r.species }}</i></td><td>{{ r.count }}</td><td>{{ r.mean_confidence|floatformat:2 }}</td></tr>{% endfor %}</table>
+{% endif %}
+<p><a href="{{ upload_url }}">Nouvelle analyse</a> · <a href="{{ history_url }}">Historique</a></p>{% endblock %}

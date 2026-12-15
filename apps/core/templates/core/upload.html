@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}{% block content %}
+<section class="narrow"><h1>{{ title }}</h1>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<img id="preview" alt="" hidden><button>Lancer l'analyse</button></form>
+<p><a href="{{ history_url }}">Voir l'historique</a></p></section>
+<script>
+const f=document.getElementById("id_image"),p=document.getElementById("preview");
+f.addEventListener("change",()=>{if(f.files[0]){p.src=URL.createObjectURL(f.files[0]);p.hidden=false;}});
+</script>{% endblock %}
