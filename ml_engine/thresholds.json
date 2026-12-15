@@ -1,0 +1,5 @@
+{
+  "_warning": "VALEURS DE DEMONSTRATION, PAS DES VALEURS CLINIQUES. Remplacer par les tables officielles CLSI / EUCAST (par antibiotique et par espece). Format : [r_max_mm, s_min_mm].",
+  "CLSI": {"AMP": [13, 17], "CIP": [15, 21], "GEN": [12, 15], "TET": [11, 15], "CRO": [19, 23], "SXT": [10, 16]},
+  "EUCAST": {"AMP": [13, 14], "CIP": [21, 25], "GEN": [14, 17], "TET": [14, 18], "CRO": [20, 25], "SXT": [11, 14]}
+}

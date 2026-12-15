@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}{% block content %}
+<h1>Tableau de bord</h1>
+<div class="stats"><span><b>{{ n_col }}</b> analyses de colonies</span><span><b>{{ n_abg }}</b> antibiogrammes</span>
+{% for k, n in sir %}<span><b class="sir {{ k }}">{{ k }}</b> {{ n }}</span>{% endfor %}</div>
+<p><a href="{% url 'colonies:upload' %}">Compter des colonies</a> · <a href="{% url 'antibiogram:upload' %}">Lire un antibiogramme</a></p>
+<h2>Dernières analyses de colonies</h2>
+{% for a in last_col %}<p><a href="{{ a.get_absolute_url }}">{{ a.created_at|date:"d/m/Y H:i" }}</a> — {{ a.summary }}</p>{% empty %}<p>Aucune pour l'instant.</p>{% endfor %}
+<h2>Derniers antibiogrammes</h2>
+{% for a in last_abg %}<p><a href="{{ a.get_absolute_url }}">{{ a.created_at|date:"d/m/Y H:i" }}</a> — {{ a.summary }}</p>{% empty %}<p>Aucun pour l'instant.</p>{% endfor %}
+{% endblock %}
