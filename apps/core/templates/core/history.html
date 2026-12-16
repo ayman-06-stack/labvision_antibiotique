@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}{% block content %}
 <h1>{{ title }} — historique</h1>
-<p><a href="{{ upload_url }}">Nouvelle analyse</a></p>
+<p><a href="{{ upload_url }}">Nouvelle analyse</a>{% if analyses %} · <a href="{{ export_url }}">Exporter l'historique (CSV)</a>{% endif %}</p>
 {% if analyses %}<table><tr><th>Date</th><th>Résumé</th><th></th></tr>
 {% for a in analyses %}<tr><td><a href="{{ a.get_absolute_url }}">{{ a.created_at|date:"d/m/Y H:i" }}</a></td><td>{{ a.summary }}</td>
 <td><form method="post" action="{{ a.get_delete_url }}" onsubmit="return confirm('Supprimer cette analyse ?')">{% csrf_token %}<button class="link">Supprimer</button></form></td></tr>{% endfor %}</table>

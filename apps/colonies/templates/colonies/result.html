@@ -7,4 +7,5 @@
 <table><tr><th>Espèce</th><th>Nombre</th><th>Confiance moyenne</th></tr>
 {% for r in a.results.all %}<tr><td><i>{{ r.species }}</i></td><td>{{ r.count }}</td><td>{{ r.mean_confidence|floatformat:2 }}</td></tr>{% endfor %}</table>
 {% endif %}
+{% if a.status == "done" %}<p>Exporter : <a href="{% url 'colonies:export_csv' a.pk %}">CSV</a> · <a href="{% url 'colonies:export_pdf' a.pk %}">PDF</a></p>{% endif %}
 <p><a href="{{ upload_url }}">Nouvelle analyse</a> · <a href="{{ history_url }}">Historique</a></p>{% endblock %}
