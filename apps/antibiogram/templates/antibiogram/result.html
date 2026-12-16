@@ -5,6 +5,7 @@
 <figure><img src="{{ a.annotated_image.url }}" alt="Image annotée"><figcaption>Résultat annoté</figcaption></figure></div>
 <p>Référentiel : <b>{{ a.standard }}</b></p>
 <table><tr><th>Antibiotique</th><th>Diamètre (mm)</th><th>Interprétation</th><th>Confiance</th></tr>
-{% for r in a.results.all %}<tr><td>{{ r.antibiotic }}</td><td>{{ r.diameter_mm }}</td><td><span class="sir {{ r.interpretation }}">{{ r.interpretation }}</span></td><td>{{ r.confidence|floatformat:2 }}</td></tr>{% endfor %}</table>
+{% for r in a.results.all %}<tr><td>{{ r.antibiotic }}</td><td>{{ r.diameter_mm }}</td><td>{% if r.interpretation == "N" %}<span class="sir" style="background:#6b7280" title="Pas de seuil pour cet antibiotique dans le référentiel">N</span>{% else %}<span class="sir {{ r.interpretation }}">{{ r.interpretation }}</span>{% endif %}</td><td>{{ r.confidence|floatformat:2 }}</td></tr>{% endfor %}</table>
+{% if a.has_uninterpreted %}<p class="msg">N : non interprété (aucun seuil pour cet antibiotique dans le référentiel {{ a.standard }}).</p>{% endif %}
 {% endif %}
 <p><a href="{{ upload_url }}">Nouvelle analyse</a> · <a href="{{ history_url }}">Historique</a></p>{% endblock %}

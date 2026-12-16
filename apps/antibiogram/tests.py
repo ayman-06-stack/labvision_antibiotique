@@ -49,13 +49,45 @@ class AntibiogramServiceTests(MediaTestCase):
         self.assertEqual((a.status, a.error_message), (AntibiogramAnalysis.ERROR, "Aucun disque détecté"))
         self.assertContains(self.client.get(a.get_absolute_url()), "Aucun disque détecté")
 
-    def test_unknown_antibiotic_is_reported_as_error_not_crash(self):
-        disc = [{"antibiotic": "XXX", "bbox": [10, 10, 20, 20], "confidence": 0.9}]
-        with mock.patch("apps.antibiogram.services.detect_discs", return_value=disc):
+    def test_unknown_antibiotic_is_not_interpreted_but_analysis_continues(self):
+        discs = [{"antibiotic": "XXX", "bbox": [10, 10, 20, 20], "confidence": 0.9},
+                 {"antibiotic": "AMP", "bbox": [50, 50, 60, 60], "confidence": 0.9}]
+        with mock.patch("apps.antibiogram.services.detect_discs", return_value=discs):
             r = self.post()
         self.assertEqual(r.status_code, 302)
         a = AntibiogramAnalysis.objects.get()
+        self.assertEqual(a.status, AntibiogramAnalysis.DONE)
+        self.assertEqual(a.results.get(antibiotic="XXX").interpretation, "N")
+        self.assertIn(a.results.get(antibiotic="AMP").interpretation, {"S", "I", "R"})
+        self.assertTrue(a.has_uninterpreted)
+        self.assertContains(self.client.get(a.get_absolute_url()), "non interprété")
+
+    def test_normal_analysis_has_no_uninterpreted_note(self):
+        self.post()
+        a = AntibiogramAnalysis.objects.get()
+        self.assertFalse(a.has_uninterpreted)
+        self.assertNotContains(self.client.get(a.get_absolute_url()), "non interprété")
+
+    def test_no_disc_detected_is_an_error_with_clear_message(self):
+        with mock.patch("apps.antibiogram.services.detect_discs", return_value=[]):
+            self.post()
+        a = AntibiogramAnalysis.objects.get()
         self.assertEqual(a.status, AntibiogramAnalysis.ERROR)
+        self.assertIn("Aucun disque", a.error_message)
+
+    def test_measure_failure_names_the_antibiotic(self):
+        with mock.patch("apps.antibiogram.services.measure_zone", side_effect=ValueError("étalon introuvable")):
+            self.post()
+        a = AntibiogramAnalysis.objects.get()
+        self.assertEqual(a.status, AntibiogramAnalysis.ERROR)
+        self.assertIn("Mesure impossible pour AMP", a.error_message)
+        self.assertIn("étalon introuvable", a.error_message)
+
+    def test_invalid_diameter_is_an_error(self):
+        zone = {"diameter_mm": float("nan"), "zone_bbox": [0, 0, 1, 1]}
+        with mock.patch("apps.antibiogram.services.measure_zone", return_value=zone):
+            self.post()
+        self.assertEqual(AntibiogramAnalysis.objects.get().status, AntibiogramAnalysis.ERROR)
 
     def test_delete_removes_results_too(self):
         self.post()

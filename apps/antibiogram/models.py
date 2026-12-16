@@ -11,6 +11,11 @@ class AntibiogramAnalysis(BaseAnalysis):
     def summary(self):
         return "Échec" if self.status == self.ERROR else f"{self.results.count()} disques ({self.standard})"
 
+    @property
+    def has_uninterpreted(self):
+        """Vrai si au moins un disque n'a pas de seuil (interprétation « N »)."""
+        return self.results.filter(interpretation="N").exists()
+
 
 class DiskResult(models.Model):
     analysis = models.ForeignKey(AntibiogramAnalysis, on_delete=models.CASCADE, related_name="results")
