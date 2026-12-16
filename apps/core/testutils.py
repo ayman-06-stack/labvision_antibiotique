@@ -13,7 +13,7 @@ PASSWORD = "Xk93!fjqLp"
 
 def fake_image(name="p.png", size=(600, 600)):
     buf = io.BytesIO()
-    Image.new("RGB", size, "white").save(buf, "PNG")
+    Image.effect_noise(size, 40).convert("RGB").save(buf, "PNG")
     return SimpleUploadedFile(name, buf.getvalue(), "image/png")
 
 

@@ -11,7 +11,7 @@ from apps.colonies.models import ColonyAnalysis
 
 def fake_image():
     buf = io.BytesIO()
-    Image.new("RGB", (600, 600), "white").save(buf, "PNG")
+    Image.effect_noise((600, 600), 40).convert("RGB").save(buf, "PNG")
     return SimpleUploadedFile("p.png", buf.getvalue(), "image/png")
 
 
