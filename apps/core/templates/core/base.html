@@ -1,11 +1,13 @@
 {% load static %}<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}LabVision{% endblock %}</title>
-<link rel="stylesheet" href="{% static 'core/app.css' %}"></head>
+<link rel="stylesheet" href="{% static 'core/app.css' %}?v=4"></head>
 <body>
 <header><a class="brand" href="{% url 'core:home' %}">LabVision</a>
-{% if user.is_authenticated %}<nav>
-<a href="{% url 'colonies:history' %}">Colonies</a><a href="{% url 'antibiogram:history' %}">Antibiogrammes</a>
+{% if user.is_authenticated %}<nav aria-label="Navigation principale">
+<a href="{% url 'core:home' %}" {% if request.resolver_match.namespace == 'core' %}aria-current="page"{% endif %}>Tableau de bord</a>
+<a href="{% url 'colonies:history' %}" {% if request.resolver_match.namespace == 'colonies' %}aria-current="page"{% endif %}>Colonies</a>
+<a href="{% url 'antibiogram:history' %}" {% if request.resolver_match.namespace == 'antibiogram' %}aria-current="page"{% endif %}>Antibiogrammes</a>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Se déconnecter</button></form>
 </nav>{% endif %}</header>
 <main>{% for m in messages %}<p class="msg">{{ m }}</p>{% endfor %}{% block content %}{% endblock %}</main>

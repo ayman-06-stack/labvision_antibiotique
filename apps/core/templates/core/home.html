@@ -1,22 +1,13 @@
 {% extends "core/base.html" %}{% block content %}
-<style>
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1rem 0}
-.chart{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem}
-.chart h3{margin:.1rem 0 .6rem;font-size:1rem}
-.row{display:grid;grid-template-columns:7.5rem 1fr 2.5rem;align-items:center;gap:.5rem;font-size:.9rem;margin:.25rem 0}
-.row .track{background:#e8f0ee;border-radius:4px;height:.9rem;overflow:hidden}
-.row .fill{display:block;height:100%;background:var(--teal);border-radius:4px}
-.row .fill.S{background:var(--S)}.row .fill.I{background:var(--I)}.row .fill.R{background:var(--R)}.row .fill.N{background:#6b7280}
-.row .val{text-align:right;font-variant-numeric:tabular-nums}
-.days{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:.4rem}
-.days .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.65rem;color:#5b7a76}
-.days .bar{width:100%;background:var(--teal);border-radius:3px 3px 0 0;min-height:1px}
-.empty{color:#5b7a76;font-size:.9rem}
-</style>
 <h1>Tableau de bord</h1>
+<div class="modules">
+<a class="module" href="{% url 'colonies:upload' %}"><i class="dish colonies" aria-hidden="true"></i>
+<span><strong>Compter des colonies</strong><span>Envoyez la photo d’une boîte de Petri.</span></span></a>
+<a class="module" href="{% url 'antibiogram:upload' %}"><i class="dish discs" aria-hidden="true"></i>
+<span><strong>Lire un antibiogramme</strong><span>Mesure des zones et interprétation S, I, R.</span></span></a>
+</div>
 <div class="stats"><span><b>{{ n_col }}</b> analyses de colonies</span><span><b>{{ n_abg }}</b> antibiogrammes</span>
 {% for k, n in sir %}<span><b class="sir {{ k }}">{{ k }}</b> {{ n }}</span>{% endfor %}</div>
-<p><a href="{% url 'colonies:upload' %}">Compter des colonies</a> · <a href="{% url 'antibiogram:upload' %}">Lire un antibiogramme</a></p>
 
 <div class="charts">
 <section class="chart" aria-labelledby="c-sir"><h3 id="c-sir">Interprétations des antibiogrammes</h3>
@@ -33,10 +24,14 @@
 <div class="days">{% for b in stats.timeline %}<div class="col" title="{{ b.label }} : {{ b.value }}"><span>{{ b.value }}</span><span class="bar" style="height:{{ b.pct }}%"></span></div>{% endfor %}</div>
 <div class="days" style="height:auto;margin-top:2px">{% for b in stats.timeline %}<div class="col" style="height:auto">{{ b.label|slice:":2" }}</div>{% endfor %}</div></section>
 </div>
-<p>Exporter l'historique : <a href="{% url 'colonies:history_csv' %}">colonies (CSV)</a> · <a href="{% url 'antibiogram:history_csv' %}">antibiogrammes (CSV)</a></p>
+<div class="exports"><span>Exporter l'historique</span>
+<a class="btn" href="{% url 'colonies:history_csv' %}">Colonies (CSV)</a>
+<a class="btn" href="{% url 'antibiogram:history_csv' %}">Antibiogrammes (CSV)</a></div>
 
-<h2>Dernières analyses de colonies</h2>
-{% for a in last_col %}<p><a href="{{ a.get_absolute_url }}">{{ a.created_at|date:"d/m/Y H:i" }}</a> — {{ a.summary }}</p>{% empty %}<p>Aucune pour l'instant.</p>{% endfor %}
-<h2>Derniers antibiogrammes</h2>
-{% for a in last_abg %}<p><a href="{{ a.get_absolute_url }}">{{ a.created_at|date:"d/m/Y H:i" }}</a> — {{ a.summary }}</p>{% empty %}<p>Aucun pour l'instant.</p>{% endfor %}
+<div class="recent">
+<section><h2>Dernières analyses de colonies</h2>
+{% for a in last_col %}<a class="item" href="{{ a.get_absolute_url }}"><span>{{ a.summary }}<small>{{ a.created_at|date:"d/m/Y H:i" }}</small></span><b>Voir</b></a>{% empty %}<p class="empty">Aucune pour l'instant.</p>{% endfor %}</section>
+<section><h2>Derniers antibiogrammes</h2>
+{% for a in last_abg %}<a class="item" href="{{ a.get_absolute_url }}"><span>{{ a.summary }}<small>{{ a.created_at|date:"d/m/Y H:i" }}</small></span><b>Voir</b></a>{% empty %}<p class="empty">Aucun pour l'instant.</p>{% endfor %}</section>
+</div>
 {% endblock %}
