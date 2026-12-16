@@ -9,7 +9,8 @@ from django.views.decorators.http import require_POST
 def make_views(app, model, form_cls, run, title):
     def ctx(**kw):
         return {"title": title, "upload_url": reverse(f"{app}:upload"),
-                "history_url": reverse(f"{app}:history"), **kw}
+                "history_url": reverse(f"{app}:history"),
+                "export_url": reverse(f"{app}:history_csv"), **kw}
 
     @login_required
     def upload(request):

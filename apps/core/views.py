@@ -7,6 +7,8 @@ from django.shortcuts import redirect, render
 from apps.antibiogram.models import AntibiogramAnalysis, DiskResult
 from apps.colonies.models import ColonyAnalysis
 
+from .stats import dashboard_stats
+
 
 def signup(request):
     form = UserCreationForm(request.POST or None)
@@ -24,4 +26,4 @@ def home(request):
                .values_list("interpretation").annotate(n=Count("id")))
     return render(request, "core/home.html", {
         "n_col": col.count(), "n_abg": abg.count(), "last_col": col[:5], "last_abg": abg[:5],
-        "sir": [(k, sir.get(k, 0)) for k in "SIR"]})
+        "sir": [(k, sir.get(k, 0)) for k in "SIR"], "stats": dashboard_stats(request.user)})
