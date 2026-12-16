@@ -78,3 +78,21 @@ figcaption{color:var(--muted);font-size:.9rem}
 }
 @keyframes growx{from{transform:scaleX(0)}}
 @keyframes growy{from{transform:scaleY(0)}}
+.btn.main{background:var(--teal);color:#fff}.btn.main:hover{background:#08544f}
+button.danger{background:none;border:1px solid var(--R);color:var(--R);padding:.3rem .8rem;font-size:.9rem}
+button.danger:hover{background:var(--R);color:#fff}
+tbody tr:hover td{background:#f4f9f9}
+table{border-radius:12px;overflow:hidden;border-collapse:separate;border-spacing:0}
+.blank{padding:2.5rem;text-align:center;background:var(--surface);border:2px dashed var(--line);border-radius:14px;color:var(--muted)}
+.narrow{box-shadow:0 12px 32px #112b3a14}
+.narrow label{font-weight:600}
+.narrow form button{width:100%;margin-top:.5rem}
+.auth::before{content:"";display:block;width:64px;height:64px;margin:0 auto .5rem;border-radius:50%;border:4px solid #dbe9ec;outline:1px solid #a9c2c8;background:radial-gradient(circle at 36% 40%,#8a5a20 0 6px,transparent 7px),radial-gradient(circle at 64% 62%,#fff 0 7px,transparent 8px),var(--agar)}
+.auth h1{text-align:center}
+.auth .helptext{font-size:.85rem;color:var(--muted)}
+.upload input[type=file]{padding:2.2rem 1rem;border:2px dashed var(--teal);border-radius:14px;background:#f1f8f7;cursor:pointer;margin-top:.4rem}
+.upload input[type=file]:hover{background:#e3f1ef}
+.upload #preview{display:block;margin:.8rem auto}
+.upload #preview[hidden]{display:none}
+button:disabled{opacity:.7;cursor:wait}
+@media(max-width:700px){table{display:block;overflow-x:auto}}
