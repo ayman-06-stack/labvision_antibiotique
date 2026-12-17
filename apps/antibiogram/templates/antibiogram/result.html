@@ -8,5 +8,5 @@
 {% for r in a.results.all %}<tr><td>{{ r.antibiotic }}</td><td>{{ r.diameter_mm }}</td><td>{% if r.interpretation == "N" %}<span class="sir" style="background:#6b7280" title="Pas de seuil pour cet antibiotique dans le référentiel">N</span>{% else %}<span class="sir {{ r.interpretation }}">{{ r.interpretation }}</span>{% endif %}</td><td>{{ r.confidence|floatformat:2 }}</td></tr>{% endfor %}</table>
 {% if a.has_uninterpreted %}<p class="msg">N : non interprété (aucun seuil pour cet antibiotique dans le référentiel {{ a.standard }}).</p>{% endif %}
 {% endif %}
-{% if a.status == "done" %}<p>Exporter : <a href="{% url 'antibiogram:export_csv' a.pk %}">CSV</a> · <a href="{% url 'antibiogram:export_pdf' a.pk %}">PDF</a></p>{% endif %}
-<p><a href="{{ upload_url }}">Nouvelle analyse</a> · <a href="{{ history_url }}">Historique</a></p>{% endblock %}
+{% if a.status == "done" %}<div class="exports"><span>Exporter</span><a class="btn" href="{% url 'antibiogram:export_csv' a.pk %}">CSV</a><a class="btn" href="{% url 'antibiogram:export_pdf' a.pk %}">PDF</a></div>{% endif %}
+<div class="exports"><a class="btn main" href="{{ upload_url }}">Nouvelle analyse</a><a class="btn" href="{{ history_url }}">Historique</a></div>{% endblock %}
