@@ -1,0 +1,109 @@
+{
+  "colony_data": {
+    "train": 862,
+    "val": 431,
+    "test": 182
+  },
+  "disc_data": {
+    "test": 43,
+    "train": 214,
+    "val": 37
+  },
+  "colony_epochs_run": 80,
+  "colony_best_val_mAP50": 0.73177,
+  "disc_epochs_run": 76,
+  "disc_best_val_mAP50": 0.83115,
+  "colony_test": {
+    "mAP50": 0.38412398243538065,
+    "mAP50_95": 0.26474651148491857,
+    "precision": 0.2717170718148451,
+    "rappel": 0.7209616345673318
+  },
+  "colony_test_par_classe": [
+    {
+      "classe": "S.aureus",
+      "AP50": 0.121,
+      "precision": 0.1264,
+      "rappel": 0.8448,
+      "F1": 0.2198
+    },
+    {
+      "classe": "B.subtilis",
+      "AP50": 0.5822,
+      "precision": 0.5305,
+      "rappel": 0.7826,
+      "F1": 0.6324
+    },
+    {
+      "classe": "P.aeruginosa",
+      "AP50": 0.2953,
+      "precision": 0.2977,
+      "rappel": 0.2564,
+      "F1": 0.2755
+    },
+    {
+      "classe": "E.coli",
+      "AP50": 0.5379,
+      "precision": 0.1323,
+      "rappel": 1.0,
+      "F1": 0.2336
+    }
+  ],
+  "colony_conf": 0.15,
+  "colony_count_MAE": 153.8,
+  "colony_count_MAPE_pct": 14772.794919744427,
+  "colony_error_types_top20": {
+    "fausses détections (FP)": 2,
+    "confusion d'espèce": 2,
+    "colonies manquées (FN)": 1
+  },
+  "baseline_count_MAE": 538.6,
+  "disc_test_all": {
+    "mAP50": 0.9198610719496182,
+    "mAP50_95": 0.7572359697316452,
+    "precision": 0.907297131821922,
+    "rappel": 0.8881275655695081
+  },
+  "disc_test_all_par_classe": [
+    {
+      "classe": "disc",
+      "AP50": 0.9145,
+      "precision": 0.9862,
+      "rappel": 0.9142,
+      "F1": 0.9488
+    },
+    {
+      "classe": "zone",
+      "AP50": 0.916,
+      "precision": 0.9419,
+      "rappel": 0.8656,
+      "F1": 0.9021
+    },
+    {
+      "classe": "plate",
+      "AP50": 0.9291,
+      "precision": 0.7938,
+      "rappel": 0.8846,
+      "F1": 0.8367
+    }
+  ],
+  "disc_test_antibio": {
+    "mAP50": 0.9177429703406442,
+    "mAP50_95": 0.758432952091355,
+    "precision": 0.9072969177412835,
+    "rappel": 0.8970498871643807
+  },
+  "disc_test_zoi1": {
+    "mAP50": 0.9388633330916716,
+    "mAP50_95": 0.7296939017318652,
+    "precision": 0.9579467111090376,
+    "rappel": 0.8243243243243243
+  },
+  "measure_scale_gap_pct_median": 12.787375379870817,
+  "measure_vs_annotations_test": {
+    "n": 215,
+    "MAE_mm": 1.2920930232558143,
+    "biais_mm": -0.5144186046511628,
+    "RMSE_mm": 3.7652264516969147
+  }
+}
