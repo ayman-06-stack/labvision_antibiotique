@@ -49,9 +49,9 @@
       "F1": 0.2336
     }
   ],
-  "colony_conf": 0.15,
-  "colony_count_MAE": 153.8,
-  "colony_count_MAPE_pct": 14772.794919744427,
+  "colony_conf": 0.2,
+  "colony_count_MAE": 137.6,
+  "colony_count_MAPE_pct": 13310.704527408594,
   "colony_error_types_top20": {
     "fausses détections (FP)": 2,
     "confusion d'espèce": 2,
@@ -99,11 +99,19 @@
     "precision": 0.9579467111090376,
     "rappel": 0.8243243243243243
   },
-  "measure_scale_gap_pct_median": 12.787375379870817,
+  "measure_scale_gap_pct_median": 12.43339542500906,
   "measure_vs_annotations_test": {
     "n": 215,
     "MAE_mm": 1.2920930232558143,
-    "biais_mm": -0.5144186046511628,
-    "RMSE_mm": 3.7652264516969147
+    "biais_mm": -0.5116279069767442,
+    "RMSE_mm": 3.7628786605408218
+  },
+  "antibiogramme_mm": {
+    "n": 19,
+    "MAE_mm": 0.8789473684210526,
+    "biais_mm": -0.49999999999999983,
+    "RMSE_mm": 1.1255408056854967,
+    "dans_2mm_pct": 89.47368421052632,
+    "dans_3mm_pct": 100.0
   }
 }

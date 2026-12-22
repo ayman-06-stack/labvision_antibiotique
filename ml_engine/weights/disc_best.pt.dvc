@@ -1,0 +1,5 @@
+outs:
+- md5: 142051ac3a76f2ddc79ec7f72c60a55c
+  size: 22558826
+  hash: md5
+  path: disc_best.pt

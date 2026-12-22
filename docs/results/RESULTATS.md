@@ -9,9 +9,9 @@ _Mode QUICK_TEST : False_
 - precision : 0.272
 - rappel : 0.721
 
-- seuil de confiance retenu (val) : 0.15
+- seuil de confiance retenu (val) : 0.2
 
-- erreur absolue moyenne de comptage (test) : 153.80 colonies/boîte
+- erreur absolue moyenne de comptage (test) : 137.60 colonies/boîte
 
 - baseline HSV : 538.60 colonies/boîte
 
@@ -30,5 +30,14 @@ _Jeux de test très petits : métriques à interpréter avec prudence._
 
 - n : 215
 - MAE_mm : 1.292
-- biais_mm : -0.514
-- RMSE_mm : 3.765
+- biais_mm : -0.512
+- RMSE_mm : 3.763
+
+## Évaluation antibiogramme (référence manuelle)
+
+- n : 19
+- MAE_mm : 0.879
+- biais_mm : -0.5
+- RMSE_mm : 1.126
+- dans_2mm_pct : 89.474
+- dans_3mm_pct : 100.0

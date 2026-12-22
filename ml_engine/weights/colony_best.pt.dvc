@@ -1,0 +1,5 @@
+outs:
+- md5: 00fc03f6b255c4537eba783ce07d4adb
+  size: 22608362
+  hash: md5
+  path: colony_best.pt
