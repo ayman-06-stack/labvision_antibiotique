@@ -1,4 +1,4 @@
-.env
+﻿.env
 venv/
 .venv/
 __pycache__/
@@ -10,3 +10,11 @@ models/*.pt
 models/*.onnx
 .idea/
 .vscode/
+*.pt
+*.onnx
+
+debug.log
+.ipynb_checkpoints/
+
+test/
+tmp_results/

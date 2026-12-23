@@ -1,0 +1,5 @@
+outs:
+- md5: b4218257a2cd728e27c28f643fc27373
+  size: 45014933
+  hash: md5
+  path: colony_best.onnx

@@ -1,0 +1,5 @@
+outs:
+- md5: 147d36f84a51f89f59bc653b667ed72b
+  size: 44959472
+  hash: md5
+  path: disc_best.onnx

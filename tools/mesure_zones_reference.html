@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesure des zones d’inhibition : reference_diameters.csv</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fafaf8; --fg:#1d1d1b; --mut:#666; --card:#fff; --bd:#d6d6d0; --ac:#0b6e4f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17171a; --fg:#ececea; --mut:#a0a0a0; --card:#202024; --bd:#3a3a40; --ac:#4cc79a; } }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p.help { color:var(--mut); margin:0 0 12px; max-width:70ch; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0; }
+  input[type=text] { padding:6px 8px; border:1px solid var(--bd); border-radius:6px; background:var(--card); color:var(--fg); width:110px; }
+  button { padding:7px 12px; border:1px solid var(--bd); border-radius:6px; background:var(--card); color:var(--fg); cursor:pointer; }
+  button.main { background:var(--ac); color:#fff; border-color:var(--ac); }
+  #status { font-weight:600; color:var(--ac); }
+  .wrap { overflow:auto; border:1px solid var(--bd); border-radius:8px; background:#000; max-width:100%; }
+  canvas { display:block; max-width:100%; height:auto; cursor:crosshair; }
+  table { border-collapse:collapse; margin-top:12px; width:100%; max-width:760px; }
+  th, td { border-bottom:1px solid var(--bd); padding:5px 8px; text-align:left; }
+  .tw { overflow-x:auto; }
+</style>
+</head>
+<body>
+<h1>Mesure des zones d’inhibition</h1>
+<p class="help">Charge les images <b>de test</b> (celles du dossier <code>data_disc/images/test</code>, pour que les centres correspondent). Sur chaque image : 1) clique deux bords opposés d’un disque de 6 mm (calibration), 2) pour chaque disque, clique son centre puis le bord de la zone d’inhibition. Le CSV est prêt pour la Partie J du notebook.</p>
+
+<div class="bar">
+  <input type="file" id="f" accept="image/*" multiple>
+  <label>Espèce <input type="text" id="sp" value="E.coli"></label>
+  <label>Antibiotique <input type="text" id="ab" value="CIP"></label>
+</div>
+<div class="bar">
+  <button id="prev">◀ Précédente</button><span id="nm">aucune image</span><button id="next">Suivante ▶</button>
+  <button id="recal">Recalibrer</button><button id="undo">Annuler le dernier clic</button>
+  <button id="csv" class="main">Télécharger reference_diameters.csv</button>
+</div>
+<div class="bar"><span id="status">Charge des images pour commencer.</span></div>
+<div class="wrap"><canvas id="c" width="10" height="10"></canvas></div>
+<div class="tw"><table id="t"><thead><tr><th>Image</th><th>cx</th><th>cy</th><th>Diamètre (mm)</th><th>Antibiotique</th><th></th></tr></thead><tbody></tbody></table></div>
+
+<script>
+const DISC_MM = 6;
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+let items = [], cur = -1, step = 'cal1', pend = null;   // pend : point en attente
+
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+$('f').addEventListener('change', async e => {
+  items = [];
+  for (const file of e.target.files) {
+    const img = new Image();
+    await new Promise(r => { img.onload = r; img.src = URL.createObjectURL(file); });
+    items.push({ name: file.name, img, scale: null, rows: [], cal: [] });
+  }
+  items.sort((a, b) => a.name.localeCompare(b.name));
+  if (items.length) show(0);
+});
+
+function show(i) {
+  cur = i; const it = items[i];
+  cv.width = it.img.naturalWidth; cv.height = it.img.naturalHeight;
+  step = it.scale ? 'ctr' : 'cal1'; pend = null;
+  it.cal = it.scale ? it.cal : [];
+  draw(); msg();
+}
+
+function msg() {
+  const it = items[cur];
+  $('nm').textContent = ` ${cur + 1} / ${items.length} : ${it.name} `;
+  const m = { cal1: 'Calibration : clique le bord GAUCHE d’un disque de 6 mm.', cal2: 'Calibration : clique le bord opposé (DROIT) du même disque.',
+              ctr: 'Mesure : clique le CENTRE d’un disque.', edge: 'Mesure : clique le BORD de la zone d’inhibition.' };
+  $('status').textContent = m[step] + (it.scale ? `  (échelle ${it.scale.toFixed(1)} px/mm)` : '');
+}
+
+function draw() {
+  const it = items[cur]; ctx.drawImage(it.img, 0, 0);
+  const lw = Math.max(2, cv.width / 400);
+  ctx.lineWidth = lw; ctx.font = `${Math.max(14, cv.width / 50)}px sans-serif`;
+  for (const p of it.cal) { ctx.fillStyle = '#ff0'; ctx.beginPath(); ctx.arc(p.x, p.y, lw * 2, 0, 7); ctx.fill(); }
+  if (it.scale) for (const r of it.rows) {
+    ctx.strokeStyle = '#0f0'; ctx.beginPath(); ctx.arc(r.cx, r.cy, r.d / 2 * it.scale, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#0f0'; ctx.fillText(r.d.toFixed(1) + ' mm', r.cx + lw * 3, r.cy - lw * 3);
+  }
+  if (pend) { ctx.fillStyle = '#f0f'; ctx.beginPath(); ctx.arc(pend.x, pend.y, lw * 2, 0, 7); ctx.fill(); }
+  table();
+}
+
+cv.addEventListener('click', e => {
+  if (cur < 0) return;
+  const it = items[cur], k = cv.width / cv.clientWidth;
+  const p = { x: e.offsetX * k, y: e.offsetY * k };
+  if (step === 'cal1') { it.cal = [p]; step = 'cal2'; }
+  else if (step === 'cal2') {
+    it.cal.push(p); const px = dist(it.cal[0], p);
+    if (px < 5) { it.cal = []; step = 'cal1'; } else { it.scale = px / DISC_MM; step = 'ctr'; }
+  }
+  else if (step === 'ctr') { pend = p; step = 'edge'; }
+  else if (step === 'edge') {
+    const d = 2 * dist(pend, p) / it.scale;
+    it.rows.push({ cx: Math.round(pend.x), cy: Math.round(pend.y), d: Math.round(d * 10) / 10, ab: $('ab').value.trim(), sp: $('sp').value.trim() });
+    pend = null; step = 'ctr';
+  }
+  draw(); msg();
+});
+
+$('undo').onclick = () => {
+  if (cur < 0) return; const it = items[cur];
+  if (pend) { pend = null; step = 'ctr'; }
+  else if (it.rows.length) it.rows.pop();
+  draw(); msg();
+};
+$('recal').onclick = () => { if (cur < 0) return; items[cur].scale = null; items[cur].cal = []; step = 'cal1'; pend = null; draw(); msg(); };
+$('prev').onclick = () => { if (cur > 0) show(cur - 1); };
+$('next').onclick = () => { if (cur >= 0 && cur < items.length - 1) show(cur + 1); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('undo').click(); });
+
+function table() {
+  const tb = document.querySelector('#t tbody'); tb.innerHTML = '';
+  items.forEach((it, i) => it.rows.forEach((r, j) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${it.name}</td><td>${r.cx}</td><td>${r.cy}</td><td>${r.d.toFixed(1)}</td><td>${r.ab}</td><td><button>Supprimer</button></td>`;
+    tr.querySelector('button').onclick = () => { it.rows.splice(j, 1); if (i === cur) draw(); else table(); };
+    tb.appendChild(tr);
+  }));
+}
+
+$('csv').onclick = () => {
+  const lines = ['image,cx,cy,diameter_mm_ref,antibiotic,species'];
+  for (const it of items) for (const r of it.rows) lines.push([it.name, r.cx, r.cy, r.d.toFixed(1), r.ab, r.sp].join(','));
+  if (lines.length === 1) { alert('Aucune mesure à exporter.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  a.download = 'reference_diameters.csv'; a.click();
+};
+</script>
+</body>
+</html>
