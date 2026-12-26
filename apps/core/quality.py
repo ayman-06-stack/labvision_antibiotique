@@ -33,7 +33,7 @@ def controler_qualite(source):
             source.seek(0)
         with Image.open(source) as image:
             gris = image.convert("L")
-    except (OSError, SyntaxError, Image.DecompressionBombError) as erreur:
+    except (OSError, SyntaxError, ImportError, Image.DecompressionBombError) as erreur:  # ImportError : voir validators.py
         raise ValueError("Image illisible.") from erreur
     finally:
         if hasattr(source, "seek"):

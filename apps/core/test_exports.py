@@ -118,7 +118,9 @@ class PdfExportTests(DataMixin, MediaTestCase):
 
     def test_missing_reportlab_gives_clear_message(self):
         a = self.make_colony()
-        with mock.patch.dict(sys.modules, {"reportlab": None}):
+        # cacher reportlab ET ses sous-modules déjà importés (sinon un PDF généré avant ce test le rend inopérant)
+        hidden = {name: None for name in list(sys.modules) if name == "reportlab" or name.startswith("reportlab.")}
+        with mock.patch.dict(sys.modules, {"reportlab": None, **hidden}):
             r = self.client.get(f"/colonies/{a.pk}/export.pdf")
         self.assertEqual(r.status_code, 501)
         self.assertIn("reportlab", r.content.decode())

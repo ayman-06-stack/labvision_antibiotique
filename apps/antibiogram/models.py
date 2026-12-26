@@ -12,6 +12,12 @@ class AntibiogramAnalysis(BaseAnalysis):
         return "Échec" if self.status == self.ERROR else f"{self.results.count()} disques ({self.standard})"
 
     @property
+    def antibiotic_choices(self):
+        """Antibiotiques ayant un seuil dans le référentiel de l'analyse (pour l'association des disques)."""
+        from ml_engine.classifier import known_antibiotics
+        return known_antibiotics(self.standard)
+
+    @property
     def has_uninterpreted(self):
         """Vrai si au moins un disque n'a pas de seuil (interprétation « N »)."""
         return self.results.filter(interpretation="N").exists()

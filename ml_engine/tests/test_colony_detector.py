@@ -104,3 +104,27 @@ class ColonyDetectorTests(SimpleTestCase):
     def test_relative_path_is_resolved_from_project_root(self):
         with mock.patch.dict(os.environ, {"COLONY_MODEL_PATH": "models/x.pt"}):
             self.assertEqual(cd.model_path(), cd.ROOT / "models" / "x.pt")
+
+
+class SpeciesNameNormalizationTests(SimpleTestCase):
+    """Le vrai modèle écrit "S.aureus" ; l'app (SPECIES, couleurs, rapport) attend "S. aureus"."""
+
+    def test_real_model_names_map_to_species(self):
+        model_names = ["S.aureus", "B.subtilis", "P.aeruginosa", "E.coli", "C.albicans"]
+        self.assertEqual([cd.normalize_species(n) for n in model_names], cd.SPECIES)
+
+    def test_variants_are_tolerated(self):
+        for name in ("S. aureus", " s.AUREUS ", "s_aureus", "S-aureus", "Saureus"):
+            with self.subTest(name=name):
+                self.assertEqual(cd.normalize_species(name), "S. aureus")
+
+    def test_unknown_name_is_kept(self):
+        self.assertEqual(cd.normalize_species("  Klebsiella sp. "), "Klebsiella sp.")
+
+    def test_model_output_uses_normalized_names(self):
+        class Result:
+            names = {0: "S.aureus", 1: "E.coli"}
+            boxes = [FakeBox([1, 2, 3, 4], 0.9, 0), FakeBox([5, 6, 7, 8], 0.8, 1)]
+
+        dets = cd._detect_model(lambda path, verbose=False: [Result()], "x.png")
+        self.assertEqual([d["species"] for d in dets], ["S. aureus", "E. coli"])

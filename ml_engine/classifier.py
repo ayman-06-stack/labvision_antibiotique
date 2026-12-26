@@ -30,3 +30,10 @@ def classify(antibiotic, diameter_mm, standard="CLSI"):
     if diameter_mm <= r_max:
         return "R"
     return "S" if diameter_mm >= s_min else "I"
+
+
+def known_antibiotics(standard="CLSI"):
+    """Antibiotiques ayant un seuil dans le référentiel (liste vide si référentiel inconnu)."""
+    if standard.startswith("_") or not isinstance(_TABLE.get(standard), dict):
+        return []
+    return sorted(_TABLE[standard])

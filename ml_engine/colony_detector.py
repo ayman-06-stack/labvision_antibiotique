@@ -19,6 +19,22 @@ SPECIES = ["S. aureus", "B. subtilis", "P. aeruginosa", "E. coli", "C. albicans"
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = "models/colony_detector.pt"
 
+
+
+def _key(name):
+    """Clé de comparaison : minuscules, sans espaces, points, tirets ni soulignés."""
+    return "".join(c for c in str(name).lower() if c.isalnum())
+
+
+_SPECIES_BY_KEY = {_key(s): s for s in SPECIES}
+
+
+def normalize_species(name):
+    """Nom du modèle -> nom de SPECIES ("S.aureus", "s_aureus", " S. aureus " -> "S. aureus").
+    Un nom inconnu est renvoyé tel quel (sans espaces autour)."""
+    return _SPECIES_BY_KEY.get(_key(name), str(name).strip())
+
+
 _model = None      # modèle chargé (None = pas de modèle -> mock)
 _loaded = False    # True une fois le chargement tenté
 
@@ -79,7 +95,7 @@ def _detect_model(model, image_path):
         result = model(str(image_path), verbose=False)[0]
         names = result.names
         return [{"bbox": [float(v) for v in box.xyxy[0].tolist()],
-                 "species": str(names[int(box.cls[0])]),
+                 "species": normalize_species(names[int(box.cls[0])]),
                  "confidence": round(float(box.conf[0]), 2)}
                 for box in result.boxes]
     except Exception as exc:  # message affiché tel quel à l'utilisateur

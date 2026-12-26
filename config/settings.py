@@ -70,6 +70,10 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024   # corps de requête hors fichier
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024   # au-delà, le fichier passe par un temporaire disque
 
 
+# Tests : MOCK forcé pour les tests unitaires (voir config/test_runner.py)
+TEST_RUNNER = "config.test_runner.LabVisionTestRunner"
+
+
 # Application definition
 
 INSTALLED_APPS = [

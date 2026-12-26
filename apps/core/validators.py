@@ -21,7 +21,9 @@ def validate_image_upload(file):
         with Image.open(file) as img:
             fmt, (w, h) = img.format, img.size
             img.verify()
-    except (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError):
+    # ImportError : ultralytics remplace PIL.Image.open à son import et tente pi_heif sur un fichier
+    # non reconnu ; sans pi_heif installé, on obtient ModuleNotFoundError au lieu d'UnidentifiedImageError.
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError, ImportError, Image.DecompressionBombError):
         raise ValidationError("Le fichier n'est pas une image valide.")
     finally:
         file.seek(0)
