@@ -18,3 +18,4 @@ debug.log
 
 test/
 tmp_results/
+*.bak
