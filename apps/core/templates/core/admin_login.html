@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrateur &middot; LabVision</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:#edf3f3;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#132b3c}
+  .box{width:100%;max-width:400px;background:#fff;border:1px solid #dde7e7;border-radius:18px;padding:28px;margin:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:6px}
+  .dot{width:26px;height:26px;border-radius:50%;background:#f0dfb5;border:3px solid #cfe0e0}
+  h1{font-size:24px;margin:14px 0 4px}
+  p{color:#5d7280;margin:0 0 18px}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  input{width:100%;padding:12px;border:1px solid #c8d6d6;border-radius:10px;font-size:16px}
+  button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:999px;background:#1a28c9;
+         color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  .err{background:#fdecea;color:#b3261e;border-radius:10px;padding:10px 12px;margin-bottom:6px}
+  a{color:#0b6e65;text-decoration:none;display:block;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+  <form class="box" method="post">
+    {% csrf_token %}
+    <div class="logo"><span class="dot"></span>LabVision</div>
+    <h1>Administrateur</h1>
+    <p>Acc&egrave;s r&eacute;serv&eacute; &agrave; l'administration.</p>
+    {% if error %}<div class="err">{{ error }}</div>{% endif %}
+    <label for="email">Email</label>
+    <input id="email" name="email" type="text" autocomplete="username" placeholder="admin@exemple.com" required autofocus>
+    <label for="code">Code</label>
+    <input id="code" name="code" type="password" autocomplete="current-password" placeholder="Votre code" required>
+    <button type="submit">Se connecter</button>
+    <a href="{% url 'core:home' %}">&larr; Retour &agrave; LabVision</a>
+  </form>
+</body>
+</html>

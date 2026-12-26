@@ -1,0 +1,71 @@
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.db.models import Count
+from django.shortcuts import redirect, render
+
+from apps.antibiogram.models import AntibiogramAnalysis, DiskResult
+from apps.colonies.models import ColonyAnalysis
+
+from .stats import dashboard_stats
+
+from datetime import timedelta
+
+from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth import get_user_model
+from django.db.models import Sum
+from django.db.models.functions import TruncDate
+from django.utils import timezone
+
+from apps.colonies.models import ColonyResult
+
+
+def signup(request):
+    form = UserCreationForm(request.POST or None)
+    if form.is_valid():
+        login(request, form.save())
+        return redirect("core:home")
+    return render(request, "registration/signup.html", {"form": form})
+
+
+@login_required
+def home(request):
+    col = ColonyAnalysis.objects.filter(user=request.user)
+    abg = AntibiogramAnalysis.objects.filter(user=request.user)
+    sir = dict(DiskResult.objects.filter(analysis__user=request.user)
+               .values_list("interpretation").annotate(n=Count("id")))
+    return render(request, "core/home.html", {
+        "n_col": col.count(), "n_abg": abg.count(), "last_col": col[:5], "last_abg": abg[:5],
+        "sir": [(k, sir.get(k, 0)) for k in "SIR"], "stats": dashboard_stats(request.user)})
+
+
+@staff_member_required
+def admin_dashboard(request):
+    days = 14
+    start = timezone.localdate() - timedelta(days=days - 1)
+    per_day = {}
+    for model in (ColonyAnalysis, AntibiogramAnalysis):
+        rows = (model.objects.filter(created_at__date__gte=start)
+                .annotate(d=TruncDate("created_at")).values("d").annotate(n=Count("id")))
+        for r in rows:
+            per_day[r["d"]] = per_day.get(r["d"], 0) + r["n"]
+    chart = [{"day": start + timedelta(days=i), "n": per_day.get(start + timedelta(days=i), 0)}
+             for i in range(days)]
+    top = max(c["n"] for c in chart) or 1
+    for c in chart:
+        c["pct"] = round(c["n"] * 100 / top)
+
+    User = get_user_model()
+    users = User.objects.annotate(
+        n_col=Count("colonies_analyses", distinct=True),
+        n_abg=Count("antibiogram_analyses", distinct=True))
+    species = ColonyResult.objects.values("species").annotate(total=Sum("count")).order_by("-total")
+    sir = dict(DiskResult.objects.values_list("interpretation").annotate(n=Count("id")))
+
+    return render(request, "core/admin_dashboard.html", {
+        "title": "Administration LabVision",
+        "chart": chart, "users": users, "species": species,
+        "sir": [(k, sir.get(k, 0)) for k in "SIR"],
+        "n_users": users.count(),
+        "n_col": ColonyAnalysis.objects.count(),
+        "n_abg": AntibiogramAnalysis.objects.count()})

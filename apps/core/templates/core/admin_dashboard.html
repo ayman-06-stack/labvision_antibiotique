@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration &middot; LabVision</title>
+<style>
+  :root{--navy:#132b3c;--teal:#0b6e65;--bg:#edf3f3;--line:#dde7e7;--mute:#5d7280;
+        --s:#1f7a4f;--i:#9a6414;--r:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--navy);font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  header{background:var(--navy);color:#fff}
+  header .wrap{display:flex;align-items:center;gap:14px;height:64px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+  .dot{width:26px;height:26px;border-radius:50%;background:#f0dfb5;border:3px solid #cfe0e0}
+  .tag{background:#2a4a60;border-radius:8px;padding:3px 10px;font-size:13px}
+  .sp{flex:1}
+  header a,header button{color:#fff;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;padding:6px 10px}
+  h1{font-size:34px;margin:28px 0 18px}
+  h2{font-size:18px;margin:0 0 14px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+  .card,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+  .card b{display:block;font-size:30px}
+  .card span{color:var(--mute)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+  .row{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;margin:9px 0}
+  .row b{text-align:right}
+  .track{background:#e4ecec;border-radius:999px;height:14px;overflow:hidden}
+  .fill{height:100%;background:var(--teal)}
+  .S{background:var(--s)} .I{background:var(--i)} .R{background:var(--r)} .N{background:#9fb0b5}
+  .bars{display:flex;align-items:flex-end;gap:5px;height:150px}
+  .bar{flex:1;text-align:center;font-size:11px;color:var(--mute)}
+  .bar i{display:block;background:var(--teal);border-radius:4px 4px 0 0;min-height:2px;margin:2px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--mute);font-weight:600}
+  .panel{margin-bottom:16px;overflow-x:auto}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;border-radius:999px;padding:10px 18px;font-weight:600}
+  .pill{border-radius:6px;padding:2px 8px;font-size:12px;background:#e4ecec}
+  .pill.ok{background:#d9efe3;color:var(--s)} .pill.bad{background:#fdecea;color:var(--r)}
+  footer{height:30px}
+</style>
+</head>
+<body>
+{% url 'admin:index' as admin_url %}
+<header>
+  <div class="wrap">
+    <div class="logo"><span class="dot"></span>LabVision <span class="tag">Administration</span></div>
+    <span class="sp"></span>
+    <a href="{% url 'core:home' %}">Tableau de bord</a>
+    {% if admin_url %}<a href="{{ admin_url }}">Gestion avanc&eacute;e</a>{% endif %}
+    {% url 'logout' as logout_url %}
+    {% if logout_url %}
+    <form method="post" action="{{ logout_url }}" style="margin:0">{% csrf_token %}<button type="submit">Se d&eacute;connecter</button></form>
+    {% endif %}
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>Administration</h1>
+
+  <div class="cards">
+    <div class="card"><b>{{ n_users }}</b><span>Utilisateurs</span></div>
+    <div class="card"><b>{{ n_col }}</b><span>Analyses de colonies</span></div>
+    <div class="card"><b>{{ n_abg }}</b><span>Antibiogrammes</span></div>
+    <div class="card"><b>{{ errors }}</b><span>Analyses en &eacute;chec</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Interpr&eacute;tations (tous les utilisateurs)</h2>
+      {% for r in sir_rows %}
+      <div class="row"><span>{{ r.label }}</span><div class="track"><div class="fill {{ r.key }}" style="width:{{ r.pct }}%"></div></div><b>{{ r.n }}</b></div>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <h2>Colonies par esp&egrave;ce</h2>
+      {% for s in species %}
+      <div class="row"><span><i>{{ s.species }}</i></span><div class="track"><div class="fill" style="width:{{ s.pct }}%"></div></div><b>{{ s.total }}</b></div>
+      {% empty %}<p style="color:var(--mute)">Aucune donn&eacute;e.</p>{% endfor %}
+    </div>
+
+    <div class="panel">
+      <h2>Analyses des 14 derniers jours</h2>
+      <div class="bars">
+        {% for c in chart %}
+        <div class="bar">{{ c.n }}<i style="height:{{ c.h }}px"></i>{{ c.day|date:"d" }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Utilisateurs</h2>
+    <table>
+      <tr><th>Utilisateur</th><th>Email</th><th>R&ocirc;le</th><th>Colonies</th><th>Antibiogrammes</th><th>Derni&egrave;re connexion</th><th></th></tr>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email|default:"-" }}</td>
+        <td>{% if u.is_staff %}<span class="pill ok">Admin</span>{% else %}<span class="pill">Utilisateur</span>{% endif %}{% if not u.is_active %} <span class="pill bad">D&eacute;sactiv&eacute;</span>{% endif %}</td>
+        <td>{{ u.n_col }}</td>
+        <td>{{ u.n_abg }}</td>
+        <td>{{ u.last_login|date:"d/m/Y H:i"|default:"-" }}</td>
+        <td>{% if admin_url %}<a href="{{ admin_url }}auth/user/{{ u.pk }}/change/">Modifier</a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Derni&egrave;res analyses (tous les utilisateurs)</h2>
+    <table>
+      <tr><th>Type</th><th>Utilisateur</th><th>R&eacute;sum&eacute;</th><th>Statut</th><th>Date</th></tr>
+      {% for kind, a in latest %}
+      <tr>
+        <td>{{ kind }}</td><td>{{ a.user.username }}</td><td>{{ a.summary }}</td>
+        <td><span class="pill {% if a.status == 'done' %}ok{% elif a.status == 'error' %}bad{% endif %}">{{ a.status }}</span></td>
+        <td>{{ a.created_at|date:"d/m/Y H:i" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5" style="color:var(--mute)">Aucune analyse.</td></tr>{% endfor %}
+    </table>
+  </div>
+
+  {% if admin_url %}
+  <div class="panel">
+    <h2>Gestion</h2>
+    <div class="btns">
+      <a class="btn" href="{{ admin_url }}auth/user/">Utilisateurs</a>
+      <a class="btn" href="{{ admin_url }}colonies/colonyanalysis/">Analyses de colonies</a>
+      <a class="btn" href="{{ admin_url }}antibiogram/antibiogramanalysis/">Antibiogrammes</a>
+    </div>
+  </div>
+  {% endif %}
+  <footer></footer>
+</div>
+</body>
+</html>
