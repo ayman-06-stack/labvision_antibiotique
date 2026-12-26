@@ -1,8 +1,14 @@
 """Détection des disques d'antibiotiques (T18). Voir docs/contrat.md.
 
-- Si un modèle YOLO existe (DISC_MODEL_PATH, défaut models/disc_detector.pt), il est utilisé.
+- Si un modèle YOLO existe (DISC_MODEL_PATH, défaut ml_engine/weights/disc_best.pt), il est utilisé.
 - Sinon, on garde le MOCK (résultats factices) et on le signale dans les logs.
 Le modèle est chargé UNE SEULE FOIS (variable de module), pas à chaque appel.
+
+IMPORTANT : le vrai modèle (disc_best.pt) détecte 3 classes : disc, zone, plate. Il NE SAIT PAS
+quel antibiotique est quel disque. Les disques détectés sont donc nommés DISQUE1, DISQUE2...
+(l'utilisateur devra associer chaque disque à un antibiotique, ou une lecture des codes sera ajoutée).
+L'analyse complète (échelle, zones, diamètres) est faite ici une seule fois et mise en cache pour
+measurement.measure_zone.
 """
 import logging
 import math
@@ -12,12 +18,13 @@ from pathlib import Path
 from PIL import Image
 
 from ._mock import rng
+from . import disc_measure
 
 log = logging.getLogger(__name__)
 
 ANTIBIOTICS = ["AMP", "CIP", "GEN", "TET", "CRO", "SXT"]
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MODEL = "models/disc_detector.pt"
+DEFAULT_MODEL = "ml_engine/weights/disc_best.pt"
 
 _model = None
 _loaded = False
@@ -76,12 +83,9 @@ def detect_discs(image_path):
 
 def _detect_model(model, image_path):
     try:
-        result = model(str(image_path), verbose=False)[0]
-        names = result.names
-        return [{"antibiotic": str(names[int(box.cls[0])]).strip(),
-                 "bbox": [float(v) for v in box.xyxy[0].tolist()],
-                 "confidence": round(float(box.conf[0]), 2)}
-                for box in result.boxes]
+        analysis = disc_measure.analyze_with_model(model, image_path)   # mis en cache pour measurement.py
+        return [{"antibiotic": f"DISQUE{i + 1}", "bbox": d["bbox"], "confidence": d["confidence"]}
+                for i, d in enumerate(analysis["discs"])]
     except Exception as exc:  # message affiché tel quel à l'utilisateur
         raise RuntimeError(f"Échec de la détection des disques : {exc}") from exc
 
