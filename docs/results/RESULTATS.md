@@ -48,7 +48,8 @@ _Jeux de test très petits : métriques à interpréter avec prudence._
   plus nitrofurantoïne, fosfomycine et tigécycline pour *E. coli* (`ml_engine/thresholds.json`).
   CLSI M100 est payant : la table reste vide et l'application affiche « N » pour ce référentiel.
 - Accord de catégorie dû à la seule erreur de mesure (365 disques val + test, voir `accord_sir.md`) :
-  accord médian **95,5 %**, de 90,1 % (ciprofloxacine) à 95,9 % (amikacine, amoxicilline-acide clavulanique).
+  accord médian **93,3 %**, de 90,1 % (ciprofloxacine) à 95,9 % (amikacine, amoxicilline-acide clavulanique) ;
+  38 VME et 128 ME sur 5 840 classements.
   Les désaccords sont surtout mineurs (catégorie I) ; les antibiotiques sans catégorie I concentrent les
   erreurs majeures, l'erreur de mesure faisant alors directement basculer de S à R.
 - Ces chiffres mesurent la sensibilité des seuils à l'erreur de mesure, pas la performance clinique :
