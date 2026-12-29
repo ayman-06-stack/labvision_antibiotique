@@ -1,7 +1,7 @@
 from io import BytesIO
 
 from django.core.files.base import ContentFile
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
 def annotate(image_path, items, badges=()):
@@ -10,7 +10,7 @@ def annotate(image_path, items, badges=()):
     Un badge est une étiquette lisible posée juste au-dessus du disque (elle ne cache pas son code).
     Traits et texte suivent la taille de l'image, pour rester lisibles sur une grande photo.
     """
-    img = Image.open(image_path).convert("RGB")
+    img = ImageOps.exif_transpose(Image.open(image_path)).convert("RGB")   # même orientation que le modèle
     d = ImageDraw.Draw(img)
     unit = min(img.size)
     width = max(3, round(unit / 300))

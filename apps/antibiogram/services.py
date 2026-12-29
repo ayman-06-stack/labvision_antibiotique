@@ -2,6 +2,7 @@ from pathlib import Path
 
 from apps.core.utils import annotate
 from ml_engine.classifier import UnknownThreshold, classify
+from ml_engine import disc_detector, disc_reader
 from ml_engine.disc_detector import detect_discs
 from ml_engine.measurement import measure_zone
 
@@ -17,6 +18,8 @@ def run_analysis(a):
         discs = detect_discs(path)
         if not discs:
             raise ValueError("Aucun disque d'antibiotique détecté sur l'image.")
+        # le MOCK invente des disques : il n'y a rien à lire dessus
+        codes = [{}] * len(discs) if disc_detector.using_mock() else disc_reader.read_codes(path, discs)
         for number, disc in enumerate(discs, 1):   # même numéro que la colonne « N° » de la page
             name = disc["antibiotic"]
             try:
@@ -28,7 +31,9 @@ def run_analysis(a):
             except UnknownThreshold:
                 sir = NOT_INTERPRETED
             rows.append(DiskResult(analysis=a, antibiotic=name, diameter_mm=zone["diameter_mm"],
-                                   interpretation=sir, confidence=disc["confidence"]))
+                                   interpretation=sir, confidence=disc["confidence"],
+                                   printed_code=codes[number - 1].get("printed", ""),
+                                   suggestion=codes[number - 1].get("suggestion", "")))
             items.append((zone["zone_bbox"], SIR_COLOR[sir], ""))
             badges.append((disc["bbox"], SIR_COLOR[sir], f'N°{number} : {zone["diameter_mm"]} mm'))
         DiskResult.objects.bulk_create(rows)

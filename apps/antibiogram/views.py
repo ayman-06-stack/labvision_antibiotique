@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from apps.core.exports import fmt_date, make_export_views
 from apps.core.generic import make_views
 from ml_engine import disc_detector
-from ml_engine.classifier import classify, known_antibiotics
+from ml_engine.classifier import NOT_INTERPRETABLE, classify, known_antibiotics
 
 from .forms import AntibiogramForm
 from .models import AntibiogramAnalysis
@@ -39,6 +39,10 @@ def assign(request, pk):
         value = request.POST.get(f"disc_{r.pk}", "").strip()
         if not value:
             continue
+        if value in NOT_INTERPRETABLE:            # nommé, mais sans seuil applicable
+            r.antibiotic, r.interpretation = value, "N"
+            updates.append(r)
+            continue
         if value not in allowed:
             messages.error(request, f"Antibiotique inconnu pour le référentiel {a.standard} : « {value} ».")
             return redirect(a)
@@ -47,7 +51,7 @@ def assign(request, pk):
     for r in updates:
         r.save(update_fields=["antibiotic", "interpretation"])
     if updates:
-        messages.success(request, f"{len(updates)} disque(s) interprété(s).")
+        messages.success(request, f"{len(updates)} disque(s) enregistré(s).")
     return redirect(a)
 
 

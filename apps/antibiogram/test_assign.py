@@ -36,7 +36,7 @@ class AssignAntibioticTests(MediaTestCase):
         r = self.client.get(a.get_absolute_url())
         self.assertContains(r, self.url(a))
         self.assertContains(r, f'name="disc_{self.discs(a)[0].pk}"')
-        self.assertContains(r, '<option value="CIP">CIP</option>')
+        self.assertContains(r, '<option value="CIP">CIP - Ciprofloxacine')
 
     def test_assignment_computes_sir_with_measured_diameter(self):
         a = self.make()
@@ -75,6 +75,20 @@ class AssignAntibioticTests(MediaTestCase):
         r = self.client.post(self.url(a), {f"disc_{d1.pk}": "CIP"}, follow=True)
         self.assertContains(r, "Antibiotique inconnu")
         self.assertEqual(self.discs(a)[0].antibiotic, "DISQUE1")
+
+    def test_read_code_is_preselected_but_not_interpreted_alone(self):
+        a = self.make()
+        d1 = self.discs(a)[0]
+        DiskResult.objects.filter(pk=d1.pk).update(printed_code="CIP 5", suggestion="CIP")
+        self.assertContains(self.client.get(a.get_absolute_url()), '<option value="CIP" selected>')
+        self.assertEqual(self.discs(a)[0].interpretation, "N")      # l'utilisateur doit valider
+
+    def test_antibiotic_without_threshold_can_be_named(self):
+        a = self.make()
+        d1 = self.discs(a)[0]
+        self.client.post(self.url(a), {f"disc_{d1.pk}": "TZP"})
+        d1 = self.discs(a)[0]
+        self.assertEqual((d1.antibiotic, d1.interpretation), ("TZP", "N"))
 
     def test_get_is_not_allowed(self):
         self.assertEqual(self.client.get(self.url(self.make())).status_code, 405)

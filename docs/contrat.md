@@ -28,3 +28,6 @@ il est affiché tel quel à l'utilisateur.
   reste obligatoire avant tout usage clinique** (voir la clé `_source`).
 - Les noms d'espèces et d'antibiotiques sont du texte libre : l'application affiche ce qui est renvoyé.
 - Le modèle doit être chargé une seule fois (variable de module), pas à chaque appel.
+- `disc_reader.py` : `read_codes(image_path, discs)` -> `[{"printed": "CIP 5", "suggestion": "CIP"}]`, dans l'ordre des
+  disques. Simple proposition (OCR `rapidocr`, hors ligne) que l'utilisateur confirme ; vide si la lecture est douteuse
+  ou si la charge du disque n'est pas celle d'EUCAST.

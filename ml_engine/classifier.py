@@ -109,6 +109,25 @@ def known_antibiotics(standard="EUCAST", species=DEFAULT_SPECIES):
     return sorted(codes)
 
 
+# Antibiotiques que l'on peut nommer mais pas interpréter ici : le disque reste « N ».
+NOT_INTERPRETABLE = {
+    "TZP": "Pipéracilline-tazobactam", "TET": "Tétracycline", "CHL": "Chloramphénicol", "FOX": "Céfoxitine",
+    "NAL": "Acide nalidixique", "TGC": "Tigécycline (seuil E. coli seulement)",
+    "NIT": "Nitrofurantoïne (seuil E. coli seulement)", "FOS": "Fosfomycine (seuil E. coli seulement)",
+    "ERY": "Érythromycine", "CLI": "Clindamycine", "VAN": "Vancomycine", "PEN": "Pénicilline G",
+    "OXA": "Oxacilline", "AUTRE": "Autre antibiotique",
+}
+
+
+def antibiotic_choices(standard="EUCAST"):
+    """[(code, libellé)] des antibiotiques interprétables, avec leur nom et la charge du disque."""
+    out = []
+    for code in known_antibiotics(standard):
+        bp = breakpoint_for(code, standard)
+        out.append((code, f"{code} - {bp['nom']}, disque {bp['disk']}"))
+    return out
+
+
 def standard_source(standard="EUCAST"):
     """Phrase de provenance des seuils, à afficher dans les rapports (chaîne vide si inconnue)."""
     return _TABLE.get("_source", {}).get(standard, "")
