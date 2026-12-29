@@ -37,3 +37,13 @@ class DiskResult(models.Model):
     confidence = models.FloatField()
     printed_code = models.CharField(max_length=20, blank=True, default="")   # texte lu sur le disque (OCR)
     suggestion = models.CharField(max_length=10, blank=True, default="")     # code proposé, à confirmer
+
+    @property
+    def reading_note(self):
+        """Précision affichée à côté du code lu."""
+        from ml_engine.classifier import NOT_INTERPRETABLE
+        if not self.printed_code:
+            return ""
+        if not self.suggestion:
+            return "code ou charge non prévus : à choisir"
+        return "sans seuil applicable : reste N" if self.suggestion in NOT_INTERPRETABLE else ""

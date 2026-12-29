@@ -115,7 +115,11 @@ NOT_INTERPRETABLE = {
     "NAL": "Acide nalidixique", "TGC": "Tigécycline (seuil E. coli seulement)",
     "NIT": "Nitrofurantoïne (seuil E. coli seulement)", "FOS": "Fosfomycine (seuil E. coli seulement)",
     "ERY": "Érythromycine", "CLI": "Clindamycine", "VAN": "Vancomycine", "PEN": "Pénicilline G",
-    "OXA": "Oxacilline", "AUTRE": "Autre antibiotique",
+    "OXA": "Oxacilline", "TEC": "Teicoplanine", "LZD": "Linézolide", "RIF": "Rifampicine", "TMP": "Triméthoprime",
+    "CXM": "Céfuroxime", "NOR": "Norfloxacine", "OFX": "Ofloxacine", "MXF": "Moxifloxacine",
+    "SAM": "Ampicilline-sulbactam", "FUS": "Acide fusidique", "KAN": "Kanamycine", "STR": "Streptomycine",
+    "CFZ": "Céfazoline", "CFM": "Céfixime", "DOX": "Doxycycline", "MIN": "Minocycline", "AZM": "Azithromycine",
+    "TIC": "Ticarcilline", "AUTRE": "Autre antibiotique",
 }
 
 

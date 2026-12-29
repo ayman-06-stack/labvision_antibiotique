@@ -3,8 +3,8 @@ from unittest import mock
 from django.test import SimpleTestCase
 
 from ml_engine import disc_reader
-from ml_engine.classifier import known_antibiotics
-from ml_engine.disc_reader import EUCAST_LOAD, decide
+from ml_engine.classifier import NOT_INTERPRETABLE, known_antibiotics
+from ml_engine.disc_reader import EUCAST_LOAD, NAME_ONLY, decide
 
 NOTHING = {"printed": "", "suggestion": ""}
 
@@ -26,7 +26,17 @@ class DecideTests(SimpleTestCase):
 
     def test_wrong_disc_load_is_read_but_not_suggested(self):
         self.assertEqual(decide([("CTX", 1, "30", 1)] * 3), {"printed": "CTX 30", "suggestion": ""})
-        self.assertEqual(decide([("TZP", 1, "110", 1)] * 3), {"printed": "TZP 110", "suggestion": ""})
+
+    def test_antibiotic_without_threshold_is_named(self):
+        self.assertEqual(decide([("TE", 1, "30", 1)] * 3), {"printed": "TE 30", "suggestion": "TET"})
+        self.assertLessEqual(NAME_ONLY, set(NOT_INTERPRETABLE))
+
+    def test_single_letter_needs_more_evidence(self):
+        self.assertEqual(decide([("E", 1, "15", 1)] * 2), NOTHING)
+        self.assertEqual(decide([("E", 1, "15", 1)] * 4), {"printed": "E 15", "suggestion": "ERY"})
+
+    def test_unknown_code_is_shown_but_not_suggested(self):
+        self.assertEqual(decide([("XYZ", 1, "30", 1)] * 4), {"printed": "XYZ 30", "suggestion": ""})
 
     def test_every_eucast_antibiotic_has_a_load(self):
         self.assertEqual(sorted(EUCAST_LOAD), known_antibiotics("EUCAST"))
