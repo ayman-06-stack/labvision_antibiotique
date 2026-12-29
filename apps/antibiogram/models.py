@@ -4,8 +4,8 @@ from apps.core.models import BaseAnalysis
 
 
 class AntibiogramAnalysis(BaseAnalysis):
-    STANDARDS = [("CLSI", "CLSI"), ("EUCAST", "EUCAST")]
-    standard = models.CharField("Référentiel", max_length=10, choices=STANDARDS, default="CLSI")
+    STANDARDS = [("EUCAST", "EUCAST v16.1 (Enterobacterales)"), ("CLSI", "CLSI (seuils non renseignés)")]
+    standard = models.CharField("Référentiel", max_length=10, choices=STANDARDS, default="EUCAST")
 
     @property
     def summary(self):

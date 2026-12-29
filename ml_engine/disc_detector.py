@@ -22,7 +22,7 @@ from . import disc_measure
 
 log = logging.getLogger(__name__)
 
-ANTIBIOTICS = ["AMP", "CIP", "GEN", "TET", "CRO", "SXT"]
+ANTIBIOTICS = ["AMP", "CIP", "GEN", "AMK", "CRO", "SXT"]   # codes présents dans thresholds.json (MOCK uniquement)
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = "ml_engine/weights/disc_best.pt"
 
