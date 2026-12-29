@@ -150,7 +150,7 @@ class AntibiogramRealImagesE2E(RealModelsMixin, MediaTestCase):
     def test_full_flow_on_real_plates(self):
         for name, box in ABG_CROPS.items():
             with self.subTest(image=name):
-                r = self.client.post("/antibiogram/nouvelle/", {"standard": "CLSI", "image": crop_upload(name, box)})
+                r = self.client.post("/antibiogram/nouvelle/", {"standard": "EUCAST", "image": crop_upload(name, box)})
                 a = AntibiogramAnalysis.objects.latest("pk")
                 self.assertRedirects(r, a.get_absolute_url())
                 self.assertEqual(a.status, AntibiogramAnalysis.DONE, a.error_message)
@@ -200,16 +200,16 @@ class AntibiogramRealImagesE2E(RealModelsMixin, MediaTestCase):
         from ml_engine.classifier import classify, known_antibiotics
 
         name, box = next(iter(ABG_CROPS.items()))
-        self.client.post("/antibiogram/nouvelle/", {"standard": "CLSI", "image": crop_upload(name, box)})
+        self.client.post("/antibiogram/nouvelle/", {"standard": "EUCAST", "image": crop_upload(name, box)})
         a = AntibiogramAnalysis.objects.get()
         discs = list(a.results.order_by("pk"))
-        codes = known_antibiotics("CLSI")
+        codes = known_antibiotics("EUCAST")
         data = {f"disc_{d.pk}": codes[i % len(codes)] for i, d in enumerate(discs)}
         self.client.post(f"/antibiogram/{a.pk}/antibiotiques/", data)
         for i, d in enumerate(a.results.order_by("pk")):
             self.assertEqual(d.antibiotic, codes[i % len(codes)])
             self.assertIn(d.interpretation, {"S", "I", "R"})
-            self.assertEqual(d.interpretation, classify(d.antibiotic, d.diameter_mm, "CLSI"))
+            self.assertEqual(d.interpretation, classify(d.antibiotic, d.diameter_mm, "EUCAST"))
         self.assertFalse(a.has_uninterpreted)
         rows = parse_csv(self.client.get(f"/antibiogram/{a.pk}/export.csv"))
         self.assertTrue(all(row[5] in {"S", "I", "R"} for row in rows[1:]))

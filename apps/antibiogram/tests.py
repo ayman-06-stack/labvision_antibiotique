@@ -4,11 +4,12 @@ from apps.core.testutils import MediaTestCase, fake_image
 from ml_engine.disc_detector import ANTIBIOTICS, detect_discs
 from ml_engine.measurement import measure_zone
 
+from . import services
 from .models import AntibiogramAnalysis
 
 
 class AntibiogramServiceTests(MediaTestCase):
-    def post(self, standard="CLSI", **kw):
+    def post(self, standard="EUCAST", **kw):
         return self.client.post("/antibiogram/nouvelle/", {"standard": standard, "image": fake_image(), **kw})
 
     def test_upload_creates_one_result_per_disc(self):
@@ -25,10 +26,25 @@ class AntibiogramServiceTests(MediaTestCase):
             self.assertIn(res.interpretation, {"S", "I", "R"})
             self.assertGreater(res.diameter_mm, 0)
 
+    def test_badges_use_the_same_numbers_as_the_table(self):
+        with mock.patch("apps.antibiogram.services.annotate", wraps=services.annotate) as spy:
+            self.post()
+        results = AntibiogramAnalysis.objects.get().results.order_by("pk")
+        self.assertEqual([b[2] for b in spy.call_args.args[2]],
+                         [f"N°{i} : {r.diameter_mm} mm" for i, r in enumerate(results, 1)])
+
     def test_both_standards_accepted(self):
         for std in ("CLSI", "EUCAST"):
             self.post(std)
         self.assertEqual(sorted(AntibiogramAnalysis.objects.values_list("standard", flat=True)), ["CLSI", "EUCAST"])
+
+    def test_clsi_is_not_interpreted_yet(self):
+        """CLSI M100 est payant : la table est vide, l'analyse aboutit mais sans S/I/R."""
+        self.post("CLSI")
+        a = AntibiogramAnalysis.objects.get()
+        self.assertEqual(a.status, AntibiogramAnalysis.DONE)
+        self.assertTrue(a.has_uninterpreted)
+        self.assertEqual({r.interpretation for r in a.results.all()}, {"N"})
 
     def test_invalid_standard_is_rejected(self):
         r = self.post("FOO")

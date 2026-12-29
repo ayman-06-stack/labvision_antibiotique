@@ -1,5 +1,41 @@
 {
-  "_warning": "VALEURS DE DEMONSTRATION, PAS DES VALEURS CLINIQUES. Remplacer par les tables officielles CLSI / EUCAST (par antibiotique et par espece). Format : [r_max_mm, s_min_mm].",
-  "CLSI": {"AMP": [13, 17], "CIP": [15, 21], "GEN": [12, 15], "TET": [11, 15], "CRO": [19, 23], "SXT": [10, 16]},
-  "EUCAST": {"AMP": [13, 14], "CIP": [21, 25], "GEN": [14, 17], "TET": [14, 18], "CRO": [20, 25], "SXT": [11, 14]}
+  "_source": {
+    "EUCAST": "EUCAST Clinical Breakpoint Tables v16.1, valide du 2026-06-24 au 2026-12-31, tableau Enterobacterales, colonnes « zone diameter breakpoints » de la diffusion en disque (https://www.eucast.org/fileadmin/eucast/pdf/breakpoints/v_16.1_Breakpoint_Tables.pdf)",
+    "CLSI": "CLSI M100 : norme payante, valeurs non renseignées. Choisir le référentiel EUCAST tant que cette table est vide.",
+    "format": "standard -> espèce (ou groupe) -> code antibiotique -> {disk, nom, S_min, R_lt, atu, note}. Règle EUCAST : diamètre arrondi au mm entier, S si >= S_min, R si < R_lt, sinon I.",
+    "relecture": "Valeurs recopiées du PDF officiel et revérifiées le 2026-12-29. Une relecture par un référent (enseignant, biologiste ou pharmacien) reste obligatoire avant tout usage clinique.",
+    "variantes_retenues": "Céfotaxime, ceftriaxone, méropénème et ciprofloxacine : colonnes « hors méningite » ; ciprofloxacine hors Salmonella ; aminosides : colonnes « infections d'origine urinaire » (les valeurs systémiques sont entre parenthèses chez EUCAST) ; imipénème : sauf Morganellaceae ; SXT : Enterobacterales sauf Serratia.",
+    "non_inclus": "Pipéracilline-tazobactam (colonnes ambiguës à l'extraction), antibiotiques « screen only », tétracycline et chloramphénicol (pas de seuils de diamètre chez EUCAST pour les Enterobacterales), et toutes les espèces hors Enterobacterales (S. aureus, P. aeruginosa...) : à ajouter depuis les autres tableaux du même PDF."
+  },
+  "EUCAST": {
+    "Enterobacterales": {
+      "AMP": {"nom": "Ampicilline iv", "disk": "10 µg", "S_min": 14, "R_lt": 14, "atu": null, "note": "pas de catégorie I"},
+      "AMC": {"nom": "Amoxicilline-acide clavulanique iv", "disk": "20-10 µg", "S_min": 19, "R_lt": 19, "atu": [19, 20], "note": "ignorer l'éventuelle fine zone interne"},
+      "FEP": {"nom": "Céfépime", "disk": "30 µg", "S_min": 27, "R_lt": 24, "atu": null, "note": ""},
+      "CTX": {"nom": "Céfotaxime (hors méningite)", "disk": "5 µg", "S_min": 20, "R_lt": 17, "atu": null, "note": ""},
+      "CRO": {"nom": "Ceftriaxone (hors méningite)", "disk": "30 µg", "S_min": 27, "R_lt": 24, "atu": null, "note": ""},
+      "CAZ": {"nom": "Ceftazidime", "disk": "10 µg", "S_min": 22, "R_lt": 19, "atu": null, "note": ""},
+      "ATM": {"nom": "Aztréonam", "disk": "30 µg", "S_min": 26, "R_lt": 21, "atu": null, "note": ""},
+      "ETP": {"nom": "Ertapénème", "disk": "10 µg", "S_min": 23, "R_lt": 23, "atu": null, "note": "pas de catégorie I"},
+      "IPM": {"nom": "Imipénème (sauf Morganellaceae)", "disk": "10 µg", "S_min": 22, "R_lt": 19, "atu": null, "note": ""},
+      "MEM": {"nom": "Méropénème (hors méningite)", "disk": "10 µg", "S_min": 22, "R_lt": 16, "atu": null, "note": ""},
+      "CIP": {"nom": "Ciprofloxacine (hors méningite, hors Salmonella)", "disk": "5 µg", "S_min": 25, "R_lt": 22, "atu": [22, 24], "note": ""},
+      "LVX": {"nom": "Lévofloxacine", "disk": "5 µg", "S_min": 23, "R_lt": 19, "atu": null, "note": ""},
+      "GEN": {"nom": "Gentamicine (infections d'origine urinaire)", "disk": "10 µg", "S_min": 17, "R_lt": 17, "atu": null, "note": "valeurs systémiques entre parenthèses chez EUCAST : non utilisées"},
+      "AMK": {"nom": "Amikacine (infections d'origine urinaire)", "disk": "30 µg", "S_min": 18, "R_lt": 18, "atu": null, "note": "idem gentamicine"},
+      "TOB": {"nom": "Tobramycine (infections d'origine urinaire)", "disk": "10 µg", "S_min": 16, "R_lt": 16, "atu": null, "note": "idem gentamicine"},
+      "SXT": {"nom": "Triméthoprime-sulfaméthoxazole (sauf Serratia)", "disk": "1,25-23,75 µg", "S_min": 15, "R_lt": 15, "atu": null, "note": "rapport 1:19, seuils exprimés en triméthoprime"}
+    },
+    "E.coli": {
+      "NIT": {"nom": "Nitrofurantoïne (cystite non compliquée)", "disk": "100 µg", "S_min": 11, "R_lt": 11, "atu": null, "note": "E. coli uniquement"},
+      "FOS": {"nom": "Fosfomycine (E. coli, infection urinaire)", "disk": "200 µg + 50 µg G6P", "S_min": 24, "R_lt": 24, "atu": null, "note": "lecture spéciale : ignorer les colonies isolées dans la zone"},
+      "TGC": {"nom": "Tigécycline (E. coli)", "disk": "15 µg", "S_min": 18, "R_lt": 18, "atu": null, "note": "seuils de diamètre validés pour E. coli uniquement"}
+    }
+  },
+  "CLSI": {},
+  "TEST": {
+    "FICTIF-TEST": {
+      "ATB-X": {"nom": "antibiotique fictif", "disk": "-", "S_min": 20, "R_lt": 15, "atu": [15, 17], "note": "tests unitaires uniquement, valeurs fictives"}
+    }
+  }
 }

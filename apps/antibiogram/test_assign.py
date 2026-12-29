@@ -11,7 +11,7 @@ from .models import AntibiogramAnalysis, DiskResult
 
 
 class AssignAntibioticTests(MediaTestCase):
-    def make(self, user=None, status="done", standard="CLSI"):
+    def make(self, user=None, status="done", standard="EUCAST"):
         Image.new("RGB", (200, 100), "white").save(Path(self._media) / "annotee.jpg")
         a = AntibiogramAnalysis.objects.create(user=user or self.user, image="annotee.jpg", status=status,
                                                standard=standard, annotated_image="annotee.jpg")
@@ -27,8 +27,8 @@ class AssignAntibioticTests(MediaTestCase):
         return list(a.results.order_by("pk"))
 
     def test_known_antibiotics_come_from_thresholds(self):
-        self.assertIn("AMP", known_antibiotics("CLSI"))
-        self.assertEqual(known_antibiotics("_warning"), [])
+        self.assertIn("AMP", known_antibiotics("EUCAST"))
+        self.assertEqual(known_antibiotics("CLSI"), [])        # M100 payant : table vide
         self.assertEqual(known_antibiotics("INCONNU"), [])
 
     def test_result_page_offers_assignment_form(self):
@@ -36,7 +36,7 @@ class AssignAntibioticTests(MediaTestCase):
         r = self.client.get(a.get_absolute_url())
         self.assertContains(r, self.url(a))
         self.assertContains(r, f'name="disc_{self.discs(a)[0].pk}"')
-        self.assertContains(r, '<option value="CIP">CIP</option>')
+        self.assertContains(r, '<option value="CIP">CIP - Ciprofloxacine')
 
     def test_assignment_computes_sir_with_measured_diameter(self):
         a = self.make()
@@ -44,8 +44,8 @@ class AssignAntibioticTests(MediaTestCase):
         r = self.client.post(self.url(a), {f"disc_{d1.pk}": "CIP", f"disc_{d2.pk}": "AMP"})
         self.assertRedirects(r, a.get_absolute_url(), fetch_redirect_response=False)
         d1, d2, d3 = self.discs(a)
-        self.assertEqual((d1.antibiotic, d1.interpretation), ("CIP", classify("CIP", 25.0, "CLSI")))
-        self.assertEqual((d2.antibiotic, d2.interpretation), ("AMP", classify("AMP", 8.0, "CLSI")))
+        self.assertEqual((d1.antibiotic, d1.interpretation), ("CIP", classify("CIP", 25.0, "EUCAST")))
+        self.assertEqual((d2.antibiotic, d2.interpretation), ("AMP", classify("AMP", 8.0, "EUCAST")))
         self.assertNotEqual(d1.interpretation, "N")
         self.assertEqual((d3.antibiotic, d3.interpretation), ("DISQUE3", "N"))   # champ vide : inchangé
         self.assertEqual([x.diameter_mm for x in (d1, d2, d3)], [25.0, 8.0, 16.0])
@@ -66,8 +66,29 @@ class AssignAntibioticTests(MediaTestCase):
     def test_eucast_standard_is_used(self):
         a = self.make(standard="EUCAST")
         d1 = self.discs(a)[0]
-        self.client.post(self.url(a), {f"disc_{d1.pk}": "TET"})
-        self.assertEqual(self.discs(a)[0].interpretation, classify("TET", 25.0, "EUCAST"))
+        self.client.post(self.url(a), {f"disc_{d1.pk}": "AMK"})
+        self.assertEqual(self.discs(a)[0].interpretation, classify("AMK", 25.0, "EUCAST"))
+
+    def test_assignment_is_refused_when_the_standard_has_no_thresholds(self):
+        a = self.make(standard="CLSI")
+        d1 = self.discs(a)[0]
+        r = self.client.post(self.url(a), {f"disc_{d1.pk}": "CIP"}, follow=True)
+        self.assertContains(r, "Antibiotique inconnu")
+        self.assertEqual(self.discs(a)[0].antibiotic, "DISQUE1")
+
+    def test_read_code_is_preselected_but_not_interpreted_alone(self):
+        a = self.make()
+        d1 = self.discs(a)[0]
+        DiskResult.objects.filter(pk=d1.pk).update(printed_code="CIP 5", suggestion="CIP")
+        self.assertContains(self.client.get(a.get_absolute_url()), '<option value="CIP" selected>')
+        self.assertEqual(self.discs(a)[0].interpretation, "N")      # l'utilisateur doit valider
+
+    def test_antibiotic_without_threshold_can_be_named(self):
+        a = self.make()
+        d1 = self.discs(a)[0]
+        self.client.post(self.url(a), {f"disc_{d1.pk}": "TZP"})
+        d1 = self.discs(a)[0]
+        self.assertEqual((d1.antibiotic, d1.interpretation), ("TZP", "N"))
 
     def test_get_is_not_allowed(self):
         self.assertEqual(self.client.get(self.url(self.make())).status_code, 405)
