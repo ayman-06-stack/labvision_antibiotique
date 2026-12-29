@@ -35,6 +35,15 @@ class DecideTests(SimpleTestCase):
         self.assertEqual(decide([("E", 1, "15", 1)] * 2), NOTHING)
         self.assertEqual(decide([("E", 1, "15", 1)] * 4), {"printed": "E 15", "suggestion": "ERY"})
 
+    def test_frequent_misreadings_are_corrected_only_with_the_right_load(self):
+        self.assertEqual(decide([("1PM", 1, "10", 1)] * 3), {"printed": "IPM 10", "suggestion": "IPM"})
+        self.assertEqual(decide([("CAL", 1, "10", 1)] * 3), {"printed": "CAZ 10", "suggestion": "CAZ"})
+        self.assertEqual(decide([("CAL", 1, "30", 1)] * 3), {"printed": "CAZ 30", "suggestion": ""})
+
+    def test_impossible_load_is_ignored(self):
+        self.assertEqual(decide([("S", 1, "25", 1)] * 5), NOTHING)
+        self.assertEqual(decide([("AK", 1, "20", 1)] * 3 + [("AK", 1, "30", 1)] * 2), {"printed": "AK 30", "suggestion": "AMK"})
+
     def test_unknown_code_is_shown_but_not_suggested(self):
         self.assertEqual(decide([("XYZ", 1, "30", 1)] * 4), {"printed": "XYZ 30", "suggestion": ""})
 

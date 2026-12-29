@@ -34,7 +34,25 @@ EUCAST_LOAD = {
     "TOB": {"10"}, "SXT": {"25"},
 }
 NAME_ONLY -= set(EUCAST_LOAD)
+# charges qui existent dans le commerce, en plus de celles d'EUCAST : les autres sont des erreurs de lecture
+OTHER_LOADS = {
+    "AMP": {"2", "25"}, "CTX": {"30"}, "CAZ": {"30"}, "TZP": {"36", "110"}, "FOX": {"30"}, "TET": {"30"}, "TGC": {"15"},
+    "FOS": {"200"}, "NIT": {"100", "300"}, "CHL": {"30"}, "NAL": {"30"}, "ERY": {"15"}, "CLI": {"2", "10"},
+    "VAN": {"5", "30"}, "PEN": {"1", "10"}, "OXA": {"1", "5"}, "TEC": {"30"}, "LZD": {"10", "30"}, "RIF": {"5", "30"},
+    "TMP": {"5"}, "CXM": {"30"}, "NOR": {"10"}, "OFX": {"5"}, "MXF": {"5"}, "SAM": {"20"}, "FUS": {"10"},
+    "KAN": {"30"}, "STR": {"10"}, "CFZ": {"30"}, "CFM": {"5"}, "DOX": {"30"}, "MIN": {"30"}, "AZM": {"15"}, "TIC": {"75"},
+}
 LOADS = {"1", "2", "5", "10", "15", "20", "25", "30", "36", "75", "100", "110", "200", "300"}
+# erreurs de lecture fréquentes : (lu, charge) -> code. La charge doit confirmer la correction.
+CONFUSIONS = {
+    **{(c, "10"): "IPM" for c in ("1PM", "LPM", "IPN", "IRM", "IRN", "IFM", "IPW", "JPM", "TPM", "|PM", "!PM", "PM", "IP", "IM", "PIM", "IPH")},
+    **{(c, load): "CAZ" for c in ("CAL", "CA2", "CA7", "CAI", "OAZ", "GAZ", "CAZZ", "CA") for load in ("10", "30")},
+    **{(c, "25"): "SXT" for c in ("5XT", "SX", "XT", "SXI", "SKT", "SXY")},
+    **{(c, "5"): "CIP" for c in ("C1P", "CLP", "CP", "GIP", "OIP", "CIR", "CTP")},
+    **{(c, "30"): "AK" for c in ("AKK", "4K")},
+    **{(c, load): "TZP" for c in ("T2P", "TZR", "TRP", "ZTP") for load in ("36", "110")},
+    **{(c, "10"): "ETP" for c in ("FTP", "ETR", "EIP")},
+}
 STEP_DEG, SIZE = 15, 256
 MIN_SCORE, MIN_ANGLES, MARGIN = 1.0, 2, 1.5
 STRICT_SCORE, STRICT_ANGLES = 2.0, 3     # code d'une seule lettre ou inconnu : facile à confondre avec un code coupé
@@ -66,7 +84,11 @@ def decide(readings):
     score, count = defaultdict(float), defaultdict(int)
     for code, c_conf, load, l_conf in readings:
         code, load = code.strip().upper(), load.strip()
-        if load in LOADS and (code in PRINTED or (code.isascii() and code.isalpha() and 2 <= len(code) <= 4)):
+        code = CONFUSIONS.get((code, load), code)
+        name = PRINTED.get(code)
+        if name and load not in EUCAST_LOAD.get(name, set()) | OTHER_LOADS.get(name, set()):
+            continue
+        if load in LOADS and (name or (code.isascii() and code.isalpha() and 2 <= len(code) <= 4)):
             score[code, load] += c_conf * l_conf
             count[code, load] += 1
     nothing = {"printed": "", "suggestion": ""}
@@ -88,15 +110,17 @@ def _read_line(engine, line):
     return (out.txts[0], float(out.scores[0])) if out.txts else ("", 0.0)
 
 
-def _read_disc(engine, image, bbox):
+def _readings(engine, image, bbox, first_angle=0, zoom=1.0, sharpen=False):
     import cv2
     x1, y1, x2, y2 = bbox
     cx, cy, diameter = (x1 + x2) / 2, (y1 + y2) / 2, ((x2 - x1) + (y2 - y1)) / 2
-    readings = []
-    for angle in range(0, 360, STEP_DEG):            # orientation du disque inconnue
-        m = cv2.getRotationMatrix2D((cx, cy), angle, SIZE / diameter)
+    out = []
+    for step in range(0, 360, STEP_DEG):             # orientation du disque inconnue
+        m = cv2.getRotationMatrix2D((cx, cy), first_angle + step, zoom * SIZE / diameter)
         m[:, 2] += [SIZE / 2 - cx, SIZE / 2 - cy]
         disc = cv2.warpAffine(image, m, (SIZE, SIZE), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+        if sharpen:
+            disc = cv2.addWeighted(disc, 2.5, cv2.GaussianBlur(disc, (0, 0), 7), -1.5, 0)
         load, l_conf = _read_line(engine, disc[122:204, 50:206])         # ligne du bas : charge
         code, c_conf = _read_line(engine, disc[44:132, 34:222])          # ligne du haut : code
         if load.strip() in LOADS and code.strip().upper() not in PRINTED:
@@ -104,8 +128,19 @@ def _read_disc(engine, image, bbox):
             letter, conf = _read_line(engine, disc[50:130, 84:172])
             if len(letter.strip()) == 1 and letter.strip().upper() in PRINTED:
                 code, c_conf = letter, conf
-        readings.append((code, c_conf, load, l_conf))
-    return decide(readings)
+        out.append((code, c_conf, load, l_conf))
+    return out
+
+
+def _read_disc(engine, image, bbox):
+    readings = _readings(engine, image, bbox)
+    result = decide(readings)
+    for angle, zoom in ((7.5, 1.0), (0, 0.88), (7.5, 1.12)):             # disque difficile : on insiste
+        if result["printed"]:
+            break
+        readings += _readings(engine, image, bbox, angle, zoom, sharpen=True)
+        result = decide(readings)
+    return result
 
 
 def read_codes(image_path, discs):
