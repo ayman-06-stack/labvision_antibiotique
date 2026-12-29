@@ -4,6 +4,7 @@ from apps.core.testutils import MediaTestCase, fake_image
 from ml_engine.disc_detector import ANTIBIOTICS, detect_discs
 from ml_engine.measurement import measure_zone
 
+from . import services
 from .models import AntibiogramAnalysis
 
 
@@ -24,6 +25,13 @@ class AntibiogramServiceTests(MediaTestCase):
         for res in AntibiogramAnalysis.objects.get().results.all():
             self.assertIn(res.interpretation, {"S", "I", "R"})
             self.assertGreater(res.diameter_mm, 0)
+
+    def test_badges_use_the_same_numbers_as_the_table(self):
+        with mock.patch("apps.antibiogram.services.annotate", wraps=services.annotate) as spy:
+            self.post()
+        results = AntibiogramAnalysis.objects.get().results.order_by("pk")
+        self.assertEqual([b[2] for b in spy.call_args.args[2]],
+                         [f"N°{i} : {r.diameter_mm} mm" for i, r in enumerate(results, 1)])
 
     def test_both_standards_accepted(self):
         for std in ("CLSI", "EUCAST"):
