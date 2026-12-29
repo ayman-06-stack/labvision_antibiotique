@@ -53,7 +53,7 @@ def _species_keys(standard, species):
     """Clés à essayer, de la plus précise à la plus générale."""
     table = _standard_table(standard)
     keys, group = [], SPECIES_GROUP.get(species)
-    for key in (species, group, DEFAULT_SPECIES):
+    for key in (species, group):   # espèce hors table : aucun seuil, jamais ceux d'un autre groupe
         if key and key in table and key not in keys:
             keys.append(key)
     return table, keys

@@ -72,6 +72,12 @@ class ClassifyTests(SimpleTestCase):
         with self.assertRaises(UnknownThreshold):
             classify("NIT", 12, "EUCAST", "K.pneumoniae")
 
+    def test_species_outside_the_table_is_never_interpreted(self):
+        for species in ("S.aureus", "P.aeruginosa", "inconnue"):
+            with self.subTest(espece=species), self.assertRaises(UnknownThreshold):
+                classify("CIP", 30, "EUCAST", species)
+            self.assertEqual(known_antibiotics("EUCAST", species), [])
+
     def test_atu_is_reported(self):
         self.assertTrue(in_atu("CIP", 23))        # 22-24 mm : incertitude technique
         self.assertFalse(in_atu("CIP", 26))
